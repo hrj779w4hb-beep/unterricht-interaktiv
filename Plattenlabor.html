@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plattenlabor</title>
+<meta name="claude:search" content="Interaktives Plattenlabor für die 7. Klasse: Schülerinnen und Schüler schieben Erdplatten mit dem Finger zusammen, ziehen sie auseinander oder lassen sie aneinander vorbeigleiten und sehen die Folgen wie Erdbeben, Vulkane, Tiefseegraben, Tsunami, Faltengebirge und Grabenbruch. Wer eine Folge auslöst, sammelt sie als Entdeckung, insgesamt zwölf. Dunkle Gestaltung in Magma-Orange und Meeresblau, fürs Smartphone. Auch bekannt als Plattentektonik-Simulation, Erdkunde-Lernspiel.">
+<style>
+:root{color-scheme:dark;--bg:#16100d;--pan:#231914;--pan2:#33251d;--ink:#f6ede5;--mut:#cdb9a8;--mag:#ff5b1f;--gold:#ffc94a;--sea:#3d9de0;--ok:#5ccf7d;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,4vw,48px);padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0 0 .35em}
+h1{font-size:clamp(32px,7vw,50px)}
+h2{font-size:clamp(26px,5vw,38px)}
+h3{font-size:19px;line-height:1.2}
+p{margin:0 0 1em;max-width:66ch}
+.lead{font-size:17px;color:var(--mut);margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 14px;background:var(--pan2)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--mag);color:#1a0d06;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--pan2);border-radius:12px;padding:3px;gap:3px;flex:1 1 auto}
+.seg button{flex:1;background:none;min-height:40px;padding:8px 10px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1205;font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.pick span{display:block;font-size:14px;color:var(--mut);margin:0 0 3px 4px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.lab{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+#wrap{position:relative;border-radius:18px;overflow:hidden;background:#0b0705;margin-top:12px}
+#sc{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.sl{font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:3px;stroke-linejoin:round}
+.hint{animation:pu 1.4s infinite}
+@keyframes pu{50%{opacity:.35}}
+#badge,#toast{position:absolute;left:50%;transform:translateX(-50%);font-weight:800;padding:6px 14px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#badge{top:10px;background:var(--bad);color:#200}
+#toast{bottom:10px;background:var(--gold);color:#1a1205}
+#badge.on,#toast.on{opacity:1}
+.shake{animation:sh .5s}
+@keyframes sh{20%{transform:translate(-6px,2px)}40%{transform:translate(6px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,-1px)}}
+.stress{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700;font-size:15px}.stress div{flex:1;height:12px;border-radius:9px;background:var(--pan2);overflow:hidden}.stress i{display:block;height:100%;width:0}
+.card{background:var(--pan);border-radius:18px;padding:18px}
+#say{font-size:17px;margin:0;min-height:4.5em}
+#ex{color:var(--mut);margin:10px 0 0;font-size:15px}
+.prog{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font-size:clamp(34px,8vw,52px);font-weight:800;color:var(--gold);line-height:1}
+.bar{height:10px;background:var(--pan2);border-radius:9px;overflow:hidden;margin:10px 0 20px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.groups{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.groups h3{color:var(--gold)}
+.cards{display:grid;gap:8px}
+.dc{background:var(--pan);border-radius:14px;padding:12px 14px}
+.dc b{display:block;font-size:17px}
+.dc.lock{background:transparent;border:2px dashed #4a372b;color:var(--mut)}
+.dc.lock b{color:#8d7a6b}
+.dc.new{background:#4a2a12}
+.dc p{margin:2px 0 0;font-size:15px}
+.mag{background:#2a120a}
+ol.task{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:70ch}
+footer{color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){.hint,.shake{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:0">
+  <div class="in">
+    <h1>Plattenlabor</h1>
+    <p class="lead">Du bewegst die Erdplatten mit dem Finger – und siehst, was passiert. Schaffst du es, alle 12 Folgen zu entdecken?</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:16px">
+  <div class="in lab">
+    <div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Ansicht">
+          <button data-v="sec" aria-pressed="true">Querschnitt</button>
+          <button data-v="top" aria-pressed="false">Von oben</button>
+        </div>
+      </div>
+      <div class="pick" id="pick">
+        <div><span>Linke Platte</span><div class="seg" role="group" aria-label="Linke Platte" data-s="0"><button data-t="O">Ozean</button><button data-t="K">Kontinent</button></div></div>
+        <div><span>Rechte Platte</span><div class="seg" role="group" aria-label="Rechte Platte" data-s="1"><button data-t="O">Ozean</button><button data-t="K">Kontinent</button></div></div>
+      </div>
+      <div id="wrap">
+        <svg id="sc" viewBox="0 0 400 260" role="img" aria-label="Zwei Erdplatten, die du mit dem Finger bewegen kannst"></svg>
+        <div id="badge">Erdbeben!</div>
+        <div id="toast"></div>
+      </div>
+      <div class="stress"><span>Spannung</span><div><i id="stI"></i></div></div>
+      <div class="row" style="margin-top:10px">
+        <button class="pri" id="bA"></button>
+        <button class="pri" id="bB"></button>
+        <button id="bR">Neu starten</button>
+      </div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h3>Was passiert?</h3>
+      <p id="say"></p>
+      <p id="ex"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band mag" id="ent">
+  <div class="in">
+    <div class="prog"><h2 style="margin:0">Deine Entdeckungen</h2><span class="big" id="cnt"></span></div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="groups" id="groups"></div>
+    <button id="clr" style="margin-top:20px">Entdeckungen löschen</button>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Arbeitsauftrag</h2>
+    <ol class="task">
+      <li>Entdecke im Plattenlabor alle 12 Folgen. Probiere dafür verschiedene Platten und Bewegungen aus.</li>
+      <li>Lege in deinem Heft eine Tabelle mit drei Spalten an: <b>auseinander</b>, <b>zusammen</b>, <b>aneinander vorbei</b>. Trage ein, welche Folgen du bei welcher Bewegung beobachtet hast.</li>
+      <li>Erkläre mit eigenen Worten, wie ein Vulkan entsteht, wenn eine Ozeanplatte auf einen Kontinent trifft.</li>
+      <li>Im Himalaya gibt es kaum Vulkane, in den Anden sehr viele. Erkläre den Unterschied.</li>
+      <li>Warum gibt es Erdbeben an allen Arten von Plattengrenzen?</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band"><div class="in">Vereinfachte Darstellung für den Unterricht. In Wirklichkeit dauern diese Bewegungen Tausende bis Millionen Jahre – die Platten bewegen sich nur wenige Zentimeter pro Jahr.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const mod=(a,n)=>((a%n)+n)%n;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SEA=70,OT=112,OB=134,KT=52,KB=148,DRAG=170;
+const sc=$('sc');
+
+/* ---------- Entdeckungen ---------- */
+const D=[
+ ['erdbeben','all','Erdbeben','Bewege zwei Platten so, dass sie sich verhaken.','Platten verhaken sich. Spannung baut sich auf und löst sich mit einem Ruck. Erdbeben gibt es an allen Plattengrenzen.'],
+ ['meeresboden','aus','Neuer Meeresboden','Zieh zwei Ozeanplatten auseinander.','Magma steigt in den Spalt, kühlt ab und wird zu neuem Meeresboden.'],
+ ['ruecken','aus','Mittelozeanischer Rücken','Zieh zwei Ozeanplatten weit auseinander.','Ein langes Gebirge unter Wasser, zum Beispiel mitten im Atlantik. Island ragt daraus hervor.'],
+ ['graben','aus','Grabenbruch','Zieh zwei Kontinente auseinander.','Ein Stück Land sinkt zwischen zwei Brüchen ab. Beispiele: Oberrheingraben, Ostafrikanischer Graben.'],
+ ['meer','aus','Neues Meer','Zieh zwei Kontinente ganz weit auseinander.','Der Graben sinkt unter den Meeresspiegel und läuft voll Wasser. Beispiel: Rotes Meer.'],
+ ['subduktion','zus','Subduktion','Schieb eine Ozeanplatte gegen eine andere Platte.','Die schwerere ozeanische Platte taucht unter die andere Platte in den Erdmantel ab.'],
+ ['tiefsee','zus','Tiefseegraben','Schieb eine Ozeanplatte weiter unter die andere Platte.','Wo die Platte abtaucht, entsteht eine sehr tiefe Rinne im Meer. Der Marianengraben ist fast 11 km tief.'],
+ ['vulkan','zus','Vulkan','Schieb eine Ozeanplatte weit unter einen Kontinent.','In der Tiefe schmilzt Gestein. Magma steigt auf und bricht als Vulkan aus. Beispiel: Anden in Südamerika.'],
+ ['inseln','zus','Vulkaninseln','Schieb zwei Ozeanplatten weit zusammen.','Taucht Ozean unter Ozean ab, wachsen Vulkane aus dem Meer heraus. Beispiel: Japan.'],
+ ['tsunami','zus','Tsunami','Löse ein Erdbeben aus, wenn eine Platte schon tief abgetaucht ist.','Ein Seebeben hebt den Meeresboden ruckartig an. Eine riesige Welle rollt los. Beispiel: Japan 2011.'],
+ ['gebirge','zus','Faltengebirge','Schieb zwei Kontinente zusammen.','Gestein wird zusammengeschoben, gefaltet und nach oben gedrückt. Beispiele: Himalaya, Alpen.'],
+ ['versatz','vor','Versetzte Straße','Wechsle zur Ansicht „Von oben“ und schieb die Platten aneinander vorbei.','Bei jedem Beben rutschen die Platten ein Stück weiter. Straßen und Zäune werden versetzt. Beispiel: San-Andreas-Verwerfung in Kalifornien.']
+];
+const G=[['aus','Platten gehen auseinander'],['zus','Platten stoßen zusammen'],['vor','Platten gleiten aneinander vorbei'],['all','An allen Plattengrenzen']];
+const KEY='plattenlabor-entdeckt';
+let found={};try{found=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let fresh=null;
+function drawFound(){
+  const n=D.filter(d=>found[d[0]]).length;
+  $('cnt').textContent=n+' von '+D.length;$('barI').style.width=n/D.length*100+'%';
+  $('groups').innerHTML=G.map(([g,t])=>`<div><h3>${t}</h3><div class="cards">${D.filter(d=>d[1]===g).map(d=>found[d[0]]?`<div class="dc${fresh===d[0]?' new':''}"><b>${d[2]}</b><p>${d[4]}</p></div>`:`<div class="dc lock"><b>Noch nicht entdeckt</b><p>Tipp: ${d[3]}</p></div>`).join('')}</div></div>`).join('');
+}
+function unlock(id){
+  if(found[id])return;
+  found[id]=1;fresh=id;try{localStorage.setItem(KEY,JSON.stringify(found))}catch(e){}
+  const d=D.find(x=>x[0]===id);
+  const t=$('toast');t.textContent='Neu entdeckt: '+d[2];t.classList.add('on');clearTimeout(unlock.tm);unlock.tm=setTimeout(()=>t.classList.remove('on'),2200);
+  drawFound();
+}
+$('clr').addEventListener('click',()=>{found={};fresh=null;try{localStorage.removeItem(KEY)}catch(e){}drawFound()});
+drawFound();
+
+/* ---------- Zustand ---------- */
+let view='sec',types=['O','K'],p=0,s=0,touched=false,last='';
+const fx={q:-1e9,w:-1e9,mag:'',hx:200,hy:120};
+
+/* ---------- Zeichenhilfen ---------- */
+const lab=(x,y,t,a='middle')=>`<text class="sl" x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" text-anchor="${a}">${t}</text>`;
+const arrow=(x,y,dx,dy)=>{const L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,ex=x+dx,ey=y+dy;return `<path d="M${x} ${y} L${ex} ${ey} M${ex-8*ux-5*uy} ${ey-8*uy+5*ux} L${ex} ${ey} L${ex-8*ux+5*uy} ${ey-8*uy-5*ux}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
+const tree=(x,y)=>`<rect x="${(x-1.5).toFixed(1)}" y="${y-8}" width="3" height="8" fill="#4a3020"/><circle cx="${x.toFixed(1)}" cy="${y-13}" r="6.5" fill="#4f7a3a"/>`;
+const trees=(a,b,off,y,sp=58)=>{let o='';for(let x=a+mod(off,sp);x<=b;x+=sp)o+=tree(x,y);return o};
+const defs=`<defs>
+<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4a6b"/><stop offset="1" stop-color="#8fb9d6"/></linearGradient>
+<linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d9de0"/><stop offset="1" stop-color="#14466e"/></linearGradient>
+<linearGradient id="gma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2e0e"/><stop offset="1" stop-color="#e25a18"/></linearGradient>
+<radialGradient id="gmg"><stop offset="0" stop-color="#ffe07a"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ff5b1f" stop-opacity=".15"/></radialGradient>
+</defs>`;
+const sky=`<rect x="0" y="0" width="400" height="${SEA}" fill="url(#gs)"/>`;
+const mantle=y=>`<rect x="0" y="${y}" width="400" height="${260-y}" fill="url(#gma)"/>`;
+const ocean=(a,b,off)=>{let o=`<rect x="${a}" y="${OT}" width="${b-a}" height="${OB-OT}" fill="#3c4b5c"/>`;for(let x=a+mod(off,26);x<b-3;x+=26)o+=`<rect x="${x.toFixed(1)}" y="${OT}" width="3" height="${OB-OT}" fill="#27323e"/>`;return o};
+const plume=(op)=>`<path d="M120 260 C160 200 186 170 191 140 L209 140 C214 170 240 200 280 260Z" fill="url(#gmg)" opacity="${op}"/>`;
+const cone=(x,base,h,w)=>`<path d="M${x-w} ${base+2} L${x-6} ${base-h} L${x+6} ${base-h} L${x+w} ${base+2}Z" fill="#5a4033"/>`;
+const lava=(x,top)=>`<ellipse cx="${x}" cy="${top}" rx="7" ry="3" fill="#ffb02e"/><circle cx="${x-4}" cy="${top-12}" r="7" fill="#a3a9ad" opacity=".8"/><circle cx="${x+7}" cy="${top-23}" r="10" fill="#a3a9ad" opacity=".6"/>`;
+const name=t=>t==='O'?'Ozeanische Platte':'Kontinentale Platte';
+
+/* ---------- Querschnitt: auseinander ---------- */
+function apart(d){
+  const w=d*70,xl=200-w,xr=200+w,oL=-p*35,oR=p*35;
+  let o=mantle(136)+plume(.3+d*.7);
+  const [L,R]=types;
+  if(L==='K'&&R==='K'){
+    const A=Math.min(1,d/.55),B=clamp((d-.55)/.45),floor=KT+A*16+B*50,bot=KB-A*30-B*8;
+    if(B>0)o+=`<rect x="${xl-26}" y="${SEA}" width="${2*w+52}" height="${floor-SEA+2}" fill="url(#gw)"/>`;
+    o+=`<path d="M${xl} ${floor} L${xr} ${floor} L${xr} ${bot} L${xl} ${bot}Z" fill="#7a5233"/>`;
+    if(B>0){const nw=B*w*.8;o+=`<rect x="${200-nw}" y="${floor}" width="${2*nw}" height="18" fill="#3c4b5c"/>`}
+    o+=`<path d="M-2 ${KT} L${xl-26} ${KT} L${xl} ${floor} L${xl} ${bot} L-2 ${KB}Z" fill="#8b5e3c"/><path d="M402 ${KT} L${xr+26} ${KT} L${xr} ${floor} L${xr} ${bot} L402 ${KB}Z" fill="#9a6944"/>`;
+    o+=`<path d="M-2 ${KT} L${xl-26} ${KT}M${xr+26} ${KT} L402 ${KT}" stroke="#6d8a4c" stroke-width="4"/>`;
+    o+=trees(8,xl-34,oL,KT)+trees(xr+34,392,oR,KT);
+    const vh=16*clamp((d-.25)/.2);
+    if(vh>0&&B<.5){o+=`<path d="M${xl+10} ${bot} L${xl+10} ${floor}M${xr-10} ${bot} L${xr-10} ${floor}" stroke="#ff7a1a" stroke-width="3"/>`+cone(xl+10,floor,vh,14)+cone(xr-10,floor,vh,14);if(vh>10)o+=lava(xl+10,floor-vh)+lava(xr-10,floor-vh);unlock('vulkan')}
+    o+=lab(70,112,name('K'))+lab(330,112,name('K'));
+    if(B>=.15)o+=lab(200,30,'Neues Meer');else if(A>.35)o+=lab(200,30,'Grabenbruch');
+    if(d>.2)unlock('graben');if(d>.62)unlock('meer');
+  }else{
+    const h=d*62,bw=Math.max(w,30)+26;
+    o+=`<rect x="0" y="${SEA}" width="400" height="${OT-SEA+2}" fill="url(#gw)"/>`;
+    o+=`<rect x="${xl}" y="${OT}" width="${2*w}" height="${OB-OT}" fill="#6a4034"/>`;
+    for(let q=w-7;q>3;q-=14)o+=`<rect x="${200-q-2}" y="${OT}" width="4" height="${OB-OT}" fill="#8a5242"/><rect x="${200+q-2}" y="${OT}" width="4" height="${OB-OT}" fill="#8a5242"/>`;
+    o+=`<path d="M${200-bw} ${OT+1} Q${200-bw*.45} ${OT+1-h*.25} 191 ${OT-h} L209 ${OT-h} Q${200+bw*.45} ${OT+1-h*.25} ${200+bw} ${OT+1}Z" fill="#4a3530"/><rect x="197" y="${OT-h}" width="6" height="${h+OB-OT}" fill="#ff7a1a"/>`;
+    if(h>42)o+=lava(200,OT-h);
+    o+=L==='O'?ocean(-2,xl,oL):`<path d="M-2 ${KT} L${xl-46} ${KT} Q${xl-22} ${KT+6} ${xl} ${OT} L${xl} ${OB} L${xl-50} ${KB} L-2 ${KB}Z" fill="#8b5e3c"/><path d="M-2 ${KT} L${xl-46} ${KT}" stroke="#6d8a4c" stroke-width="4"/>`+trees(8,xl-56,oL,KT);
+    o+=R==='O'?ocean(xr,402,oR):`<path d="M402 ${KT} L${xr+46} ${KT} Q${xr+22} ${KT+6} ${xr} ${OT} L${xr} ${OB} L${xr+50} ${KB} L402 ${KB}Z" fill="#9a6944"/><path d="M402 ${KT} L${xr+46} ${KT}" stroke="#6d8a4c" stroke-width="4"/>`+trees(xr+56,392,oR,KT);
+    o+=lab(70,L==='O'?104:100,name(L))+lab(330,R==='O'?104:100,name(R));
+    if(h>42)o+=lab(200,Math.max(16,OT-h-30),'Vulkaninsel');else if(d>.4)o+=lab(200,30,'Rücken unter Wasser');
+    if(d>.15)o+=lab(200,250,'Magma steigt auf');
+    if(d>.15)unlock('meeresboden');if(d>.4)unlock('ruecken');
+  }
+  if(d>.03)o+=arrow(L==='O'&&R==='O'?120:110,L==='K'&&R==='K'?95:124,-34,0)+arrow(L==='O'&&R==='O'?280:290,L==='K'&&R==='K'?95:124,34,0);
+  fx.hx=200;fx.hy=125;
+  return o;
+}
+
+/* ---------- Querschnitt: zusammen ---------- */
+function together(c){
+  const [L,R]=types;
+  if(L==='K'&&R==='K'){
+    const m=clamp(c/.9),oL=p*35,oR=-p*35;
+    let o=mantle(140)+`<rect x="-2" y="${KT}" width="202" height="${KB-KT}" fill="#8b5e3c"/><rect x="200" y="${KT}" width="202" height="${KB-KT}" fill="#9a6944"/><path d="M-2 ${KT} H402" stroke="#6d8a4c" stroke-width="4"/>`;
+    o+=trees(8,392,oL,KT).slice(0)+'';
+    for(let i=0;i<4;i++){let pt=[];for(let x=0;x<=400;x+=4){const g=Math.exp(-(((x-200)/62)**2));pt.push(x+','+(66+i*19-m*(i<2?34:16)*g+m*9*g*Math.sin(x/7+i*1.3)).toFixed(1))}o+=`<polyline points="${pt.join(' ')}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>`}
+    if(m>0){
+      const hs=[0,.25,.15,.55,.4,.85,1,.7,.8,.45,.3,0],pt=hs.map((h,i)=>`${110+i*180/11} ${(KT+1-h*50*m).toFixed(1)}`);
+      o+=`<path d="M110 ${KT+1} L${pt.join(' L')} L290 ${KT+1}Z" fill="#7d5536"/><path d="M110 ${KB-1} Q200 ${KB+m*95} 290 ${KB-1}Z" fill="#7d5536"/>`;
+      if(m>.55)hs.forEach((h,i)=>{if(h>.75){const x=110+i*180/11,y=KT+1-h*50*m;o+=`<path d="M${x-7} ${y+9} L${x} ${y} L${x+7} ${y+9}Z" fill="#fff"/>`}});
+    }
+    if(c>.03)o+=arrow(24,100,36,0)+arrow(376,100,-36,0);
+    o+=lab(75,140,name('K'))+lab(325,140,name('K'));
+    if(m>.35)o+=lab(330,28,'Faltengebirge');
+    if(m>.5)o+=lab(200,168+m*25,'Gebirgswurzel');
+    if(m>.35)unlock('gebirge');
+    fx.hx=200;fx.hy=110;
+    return o;
+  }
+  /* Subduktion: im lokalen Bild taucht links ab */
+  const flip=L==='K'&&R==='O',over=flip?'K':R,F=x=>flip?400-x:x,A=a=>!flip||a==='middle'?a:(a==='start'?'end':'start');
+  const lb=(x,y,t,a='middle')=>lab(F(x),y,t,A(a));
+  const Ls=25+c*155,tx=226+Ls*.766,ty=140+Ls*.643,pm=clamp((c-.42)/.25),vp=clamp((c-.55)/.4),vx=297;
+  const sy=over==='K'?51:OT,vh=over==='K'?vp*42:vp*82;
+  let g=mantle(130)+`<rect x="0" y="${SEA}" width="400" height="64" fill="url(#gw)"/>`;
+  const d=`M-20 123 L175 123 Q205 124 226 140 L${tx.toFixed(1)} ${ty.toFixed(1)}`;
+  g+=`<path d="${d}" stroke="#3c4b5c" stroke-width="22" fill="none"/><path d="${d}" stroke="#27323e" stroke-width="22" fill="none" stroke-dasharray="3 23" stroke-dashoffset="${(-(p*155)-mod(0,1)).toFixed(1)}"/>`;
+  if(pm>0)g+=`<ellipse cx="${vx}" cy="200" rx="${10+pm*9}" ry="${7+pm*5}" fill="url(#gmg)"/><path d="M${vx} 195 L${vx} ${(195-pm*(195-sy)).toFixed(1)}" stroke="#ff7a1a" stroke-width="5"/>`;
+  if(over==='K'){g+=`<path d="M194 60 C206 54 240 52 402 50 L402 ${KB} L285 ${KB} L203 114Z" fill="#8b5e3c"/><path d="M194 60 C206 54 240 52 402 50" stroke="#6d8a4c" stroke-width="4" fill="none"/>`+trees(236,392,-p*35,52)}
+  else{g+=`<path d="M196 ${OT} L402 ${OT} L402 ${OB} L268 ${OB} L208 ${OT+10}Z" fill="#3c4b5c"/>`;for(let x=230+mod(-p*35,26);x<398;x+=26)g+=`<rect x="${x.toFixed(1)}" y="${OT}" width="3" height="${OB-OT}" fill="#27323e"/>`}
+  if(pm>0){g+=`<path d="M${vx} ${over==='K'?KB:OB} L${vx} ${(195-pm*(195-sy)).toFixed(1)}" stroke="#ff7a1a" stroke-width="5"/>`;if(pm>.5)g+=`<ellipse cx="${vx}" cy="${over==='K'?105:126}" rx="15" ry="7" fill="#ff8a24"/>`}
+  if(vp>0){g+=cone(vx,sy,vh,over==='K'?44:56)+`<path d="M${vx} ${sy-vh} L${vx} ${sy}" stroke="#ff7a1a" stroke-width="4"/>`;if(vp>.6)g+=lava(vx,sy-vh)}
+  const now=performance.now(),u=(now-fx.w)/2600;
+  if(u>=0&&u<1){
+    if(over==='K'){const x0=140+u*50,a=4+u*16;g+=`<path d="M${x0-50} ${SEA} Q${x0} ${SEA-a*2} ${x0+40} ${SEA}Z" fill="#3d9de0"/><path d="M${x0-50} ${SEA} Q${x0} ${SEA-a*2} ${x0+40} ${SEA}" stroke="#fff" stroke-width="2" fill="none"/>`;if(u>.7)g+=`<path d="M194 60 L${194+(u-.7)*180} 52 L194 52Z" fill="#3d9de0" opacity=".85"/>`}
+    else{const x0=180-u*120,a=4+u*10;g+=`<path d="M${x0-45} ${SEA} Q${x0} ${SEA-a*2} ${x0+45} ${SEA}Z" fill="#3d9de0"/><path d="M${x0-45} ${SEA} Q${x0} ${SEA-a*2} ${x0+45} ${SEA}" stroke="#fff" stroke-width="2" fill="none"/>`}
+  }
+  if(c>.03)g+=arrow(30,123,40,0)+arrow(385,over==='K'?92:123,-30,0);
+  let o=flip?`<g transform="translate(400 0) scale(-1 1)">${g}</g>`:g;
+  o+=lb(85,104,name('O'))+lb(330,over==='K'?128:104,name(over));
+  if(c>.2)o+=lb(160,92,'Tiefseegraben');
+  if(c>.12)o+=lb(150,190,'Platte taucht ab');
+  if(pm>0)o+=lb(330,238,'Gestein schmilzt');
+  if(vp>.3)o+=lb(vx,Math.max(16,sy-vh-38),over==='K'?'Vulkan':'Vulkaninsel');
+  if(u>=0&&u<1)o+=lb(over==='K'?120:110,26,'Tsunami!');
+  if(c>.12)unlock('subduktion');if(c>.2)unlock('tiefsee');
+  if(over==='K'&&vp>.3)unlock('vulkan');if(over==='O'&&vh>45)unlock('inseln');
+  fx.hx=F(230);fx.hy=146;
+  return o;
+}
+
+/* ---------- Von oben: aneinander vorbei ---------- */
+function slide(){
+  const far=p*60,dd=s*60,e=far-dd;
+  let o=`<rect x="0" y="0" width="200" height="260" fill="#b48553"/><rect x="200" y="0" width="200" height="260" fill="#9c7a4c"/>`;
+  const house=(x,y)=>`<rect x="${x}" y="${y}" width="22" height="16" fill="#e8dccb"/><path d="M${x-3} ${y} L${x+11} ${y-10} L${x+25} ${y}Z" fill="#b5452c"/>`;
+  const big=(x,y)=>`<circle cx="${x+3}" cy="${y+4}" r="11" fill="#000" opacity=".2"/><circle cx="${x}" cy="${y}" r="11" fill="#4f7a3a"/><circle cx="${x-3}" cy="${y-3}" r="5" fill="#6d9a4e"/>`;
+  const yL=-far/2,yR=far/2;
+  o+=big(40,70+yL)+big(150,50+yL)+big(90,225+yL)+house(60,160+yL)+big(260,80+yR)+big(350,225+yR)+house(320,50+yR)+big(250,230+yR);
+  const line=(y0,side)=>{let pt=[];if(side<0){for(let x=-4;x<=199;x+=6)pt.push(x+','+(y0-(dd/2+(e/2)*(1-Math.exp(-(200-Math.min(x,199))/55)))).toFixed(1))}else{for(let x=201;x<=404;x+=6)pt.push(x+','+(y0+(dd/2+(e/2)*(1-Math.exp(-(Math.max(x,201)-200)/55)))).toFixed(1))}return pt.join(' ')};
+  for(const sd of[-1,1]){
+    o+=`<polyline points="${line(120,sd)}" fill="none" stroke="#3a3a3a" stroke-width="18"/><polyline points="${line(120,sd)}" fill="none" stroke="#ffd34a" stroke-width="2" stroke-dasharray="8 8"/>`;
+    o+=`<polyline points="${line(195,sd)}" fill="none" stroke="#5a3a22" stroke-width="3" stroke-dasharray="2 7"/><polyline points="${line(193,sd)}" fill="none" stroke="#5a3a22" stroke-width="1.5"/>`;
+  }
+  o+=`<path d="M200 0 L197 40 L203 80 L198 120 L202 160 L197 200 L201 260" stroke="#2a1a10" stroke-width="3" fill="none"/>`;
+  if(Math.abs(p)>.02){const sg=p>0?1:-1;o+=arrow(120,sg>0?170:130,0,-40*sg)+arrow(280,sg>0?70:110,0,40*sg)}
+  o+=lab(100,250,'Pazifische Platte')+lab(300,250,'Nordamerik. Platte');
+  fx.hx=200;fx.hy=120;
+  return o;
+}
+
+/* ---------- Bild zusammensetzen ---------- */
+function thr(){return view==='top'?.12:(p>0?.1:.06)}
+function render(){
+  let o=defs;
+  if(view==='top')o+=slide();
+  else o+=sky+(s<=0&&!(s===0&&p>0)?apart(-s):together(s));
+  const e=Math.abs(p-s)/thr(),now=performance.now(),qa=(now-fx.q)/1200;
+  if(qa>=0&&qa<1)for(let k=0;k<3;k++){const r=8+(qa*60+k*16);o+=`<circle cx="${fx.hx}" cy="${fx.hy}" r="${r.toFixed(1)}" fill="none" stroke="#ff3b30" stroke-width="${3-k*.7}" opacity="${((1-qa)*(1-k*.25)).toFixed(2)}"/>`}
+  const si=$('stI');si.style.width=Math.min(100,e*100)+'%';si.style.background=e>.7?'#ff3b30':'#ffc94a';
+  if(!touched){const h=(x,y)=>`<g class="hint"><rect x="${x-62}" y="${y-17}" width="124" height="34" rx="17" fill="#000" opacity=".6"/>${lab(x,y+5,view==='top'?'↕ hier schieben':'↔ hier ziehen')}</g>`;o+=h(100,view==='top'?165:200)+h(300,view==='top'?80:200)}
+  sc.innerHTML=o;
+  say();
+}
+let looping=false;
+function loop(){
+  const now=performance.now(),act=now-fx.q<1200||now-fx.w<2600;
+  render();
+  if(act)requestAnimationFrame(loop);else looping=false;
+}
+function kick(){if(!looping){looping=true;requestAnimationFrame(loop)}}
+
+/* ---------- Bewegung ---------- */
+function quake(strong){
+  fx.q=performance.now();
+  const b=$('badge');b.textContent=strong?'Starkes Erdbeben!':'Leichtes Erdbeben';b.classList.add('on');clearTimeout(quake.tm);quake.tm=setTimeout(()=>b.classList.remove('on'),1400);
+  if(!reduce){const w=$('wrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
+  try{navigator.vibrate&&navigator.vibrate(strong?[120,60,200]:80)}catch(e){}
+  unlock('erdbeben');
+  if(view==='top'&&Math.abs(s)>.1)unlock('versatz');
+  if(view==='sec'&&s>.3&&!(types[0]==='K'&&types[1]==='K')){fx.w=performance.now();unlock('tsunami')}
+  kick();
+}
+function move(dp){
+  touched=true;
+  p=clamp(p+dp,-1,1);
+  if(view==='sec'&&types[0]==='K'&&types[1]==='K'&&p>0)p=Math.min(p,1);
+  const e=Math.abs(p-s),t=thr();
+  if(e>t||(Math.abs(p)>=1&&e>.02)){const big=view==='top'||p>0;s=p;quake(big&&e>.05)}
+  render();
+}
+let drag=null;
+sc.addEventListener('pointerdown',e=>{
+  const r=sc.getBoundingClientRect();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,side:(e.clientX-r.left)/r.width<.5?'L':'R',k:400/r.width};
+  sc.setPointerCapture(e.pointerId);sc.style.cursor='grabbing';
+});
+sc.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=(e.clientX-drag.x)*drag.k,dy=(e.clientY-drag.y)*drag.k;drag.x=e.clientX;drag.y=e.clientY;
+  const sg=drag.side==='L'?1:-1;
+  move(view==='top'?-sg*dy/DRAG:sg*dx/DRAG);
+});
+const end=e=>{if(drag&&e.pointerId===drag.id){drag=null;sc.style.cursor='grab'}};
+sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+$('bA').addEventListener('click',()=>move(.035));
+$('bB').addEventListener('click',()=>move(-.035));
+function restart(){p=0;s=0;fx.q=fx.w=-1e9;render()}
+$('bR').addEventListener('click',restart);
+
+/* ---------- Auswahl ---------- */
+function syncUI(){
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  document.querySelectorAll('#pick .seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===types[+g.dataset.s])));
+  $('pick').style.display=view==='top'?'none':'';
+  $('bA').textContent=view==='top'?'Vorbeischieben':'Zusammenschieben';
+  $('bB').textContent=view==='top'?'Andersherum':'Auseinanderziehen';
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;syncUI();restart()}));
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;types[+b.closest('.seg').dataset.s]=b.dataset.t;syncUI();restart()});
+
+/* ---------- Erklärtext ---------- */
+function say(){
+  const [L,R]=types,e=Math.abs(p-s)/thr(),stuck=e>.35?' Die Platten hängen gerade fest – Spannung baut sich auf. Schieb weiter!':'';
+  let t='',x='';
+  if(view==='top'){
+    if(Math.abs(p)<.02&&Math.abs(s)<.02)t='Blick von oben: Eine Straße und ein Zaun führen über die Plattengrenze. Schieb eine Platte mit dem Finger nach oben oder unten.';
+    else if(Math.abs(s)<.02)t='Die Platten verhaken sich an der Grenze. Weiter weg bewegen sie sich, an der Grenze nicht. Die Straße verbiegt sich.';
+    else t='Bei jedem Ruck gibt es ein Erdbeben, und Straße und Zaun werden weiter versetzt. Vulkane gibt es hier nicht – es entsteht kein Magma.';
+    x='Beispiel: An der San-Andreas-Verwerfung in Kalifornien gleiten die Pazifische und die Nordamerikanische Platte aneinander vorbei.';
+  }else if(Math.abs(s)<.02){
+    t='Zieh eine Platte mit dem Finger: zur Mitte hin schiebst du sie zusammen, nach außen ziehst du sie auseinander. Du kannst auch die Knöpfe benutzen.';
+    x='Tipp: Wähle oben aus, ob die Platten Ozean oder Kontinent tragen. Ozeanplatten sind schwerer als Kontinentalplatten.';
+  }else if(s<0){
+    const d=-s;
+    if(L==='K'&&R==='K'){
+      t=d<.2?'Der Kontinent wird auseinandergezogen. Er wird dünner, darunter steigt heißes Magma auf.':d<.55?'In der Mitte sinkt ein Stück Land ab: ein Grabenbruch. An den Rändern brechen Vulkane aus.':'Der Graben sinkt unter den Meeresspiegel. Wasser strömt hinein – ein neues Meer entsteht.';
+      x=d<.55?'Beispiele: Oberrheingraben (zwischen Schwarzwald und Vogesen), Ostafrikanischer Graben.':'Beispiel: Das Rote Meer entsteht genau so – Afrika und Arabien driften auseinander.';
+    }else{
+      t=d<.4?'In den Spalt steigt Magma auf. Es kühlt ab und wird zu neuem Meeresboden.':d<.68?'Ein Gebirge unter Wasser wächst: der Mittelozeanische Rücken. Es gibt Vulkane und leichte Erdbeben.':'Der Rücken ragt aus dem Meer heraus – eine Vulkaninsel entsteht.';
+      x='Beispiel: Island liegt auf dem Mittelatlantischen Rücken. Dort driften Nordamerika und Eurasien etwa 2 cm pro Jahr auseinander.';
+    }
+  }else{
+    const c=s;
+    if(L==='K'&&R==='K'){
+      t=c<.35?'Die Kontinente drücken gegeneinander. Beide sind leicht – keiner taucht ab. Das Gestein wird gestaucht.':'Das Gestein wird gefaltet und nach oben gedrückt: Ein Faltengebirge wächst, unten bildet sich eine Gebirgswurzel. Vulkane gibt es hier kaum.';
+      x='Beispiele: Himalaya (Indien drückt gegen Eurasien) und Alpen (Afrika drückt gegen Eurasien).';
+    }else{
+      const oo=L==='O'&&R==='O';
+      t=c<.25?(oo?'Eine der Ozeanplatten taucht unter die andere ab (Subduktion). Ein Tiefseegraben entsteht.':'Die schwere Ozeanplatte taucht unter die leichtere Kontinentalplatte ab (Subduktion). Ein Tiefseegraben entsteht.'):c<.45?'Die Platten verhaken sich immer wieder. Jeder Ruck ist ein Erdbeben – unter dem Meer kann das einen Tsunami auslösen.':c<.65?'In etwa 100 km Tiefe ist es so heiß, dass Gestein schmilzt. Magma entsteht und steigt nach oben.':(oo?'Vulkane wachsen aus dem Meer heraus – eine Kette von Vulkaninseln.':'Das Magma bricht an der Oberfläche aus: ein Vulkan. So entstanden die vielen Vulkane der Anden.');
+      x=oo?'Beispiel: Japan – dort taucht die Pazifische Platte ab. 2011 löste ein Seebeben einen gewaltigen Tsunami aus.':'Beispiel: Vor Südamerika taucht die Nazca-Platte unter Südamerika ab – so entstanden die Anden.';
+    }
+  }
+  t+=stuck;
+  if(t!==last){$('say').textContent=t;last=t}
+  $('ex').textContent=x;
+}
+
+syncUI();render();
+}
+</script>
+</body>
+</html>
